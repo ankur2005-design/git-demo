@@ -1,0 +1,36 @@
+import tensorflow as tf
+import keras
+from keras import datasets, layers, models
+import matplotlib.pyplot as plt
+import numpy as np
+
+(X_train, y_train), (X_test,y_test) = keras.datasets.mnist.load_data()
+
+X_train = X_train/255
+X_test = X_test/255
+
+cnn = models.Sequential([
+    
+    layers.Conv2D(filters=32 , kernel_size=(3,3) , input_shape= (28,28,1) , activation='relu'),
+    layers.MaxPooling2D((2,2)),
+
+    layers.Conv2D(filters=64 , kernel_size=(3,3) , activation='relu'),
+    layers.MaxPooling2D((2,2)),
+
+    layers.Flatten(),
+    layers.Dense(64, activation='relu'),
+    layers.Dense(10, activation='softmax')
+])
+
+cnn.compile(
+    optimizer='adam',
+    loss='sparse_categorical_crossentropy',
+    metrics=['accuracy']
+)
+
+cnn.fit(X_train , y_train , epochs=1)
+pred = cnn.predict(X_test)
+
+a = np.argmax(pred[0])
+if a == y_test[0]:
+    print("Your model works")
